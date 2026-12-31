@@ -1,30 +1,39 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:fitmate/app/app.dart';
+import 'package:fitmate/features/home/presentation/pages/home_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:fitmate/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('FitMate opens the Material 3 home page with an empty schedule', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const FitMateApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(
+      Theme.of(tester.element(find.byType(HomePage))).useMaterial3,
+      isTrue,
+    );
+    expect(find.text('FitMate'), findsOneWidget);
+    expect(find.text('Bạn chưa có buổi tập nào hôm nay.'), findsOneWidget);
+    expect(find.text('Tiến trình tập luyện'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('Home scrolls on a small screen with large text', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 480));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: HomePage(),
+        ),
+      ),
+    );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    final progress = find.text('Tiến trình tập luyện');
+    await tester.ensureVisible(progress);
+    await tester.pumpAndSettle();
+    expect(progress.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
